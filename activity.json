@@ -1,6 +1,16 @@
 {
   "logs": [
     [
+      "2026-12-13",
+      "08b3d69",
+      "baigei0710.github.io"
+    ],
+    [
+      "2026-12-13",
+      "3d64635",
+      "baigei0710.github.io"
+    ],
+    [
       "2026-11-09",
       "313d840",
       "Turing-machine-implementation"
@@ -14,16 +24,6 @@
       "2026-10-28",
       "f1e1f5d",
       "WordBookApp"
-    ],
-    [
-      "2026-10-27",
-      "366b574",
-      "WordBookApp"
-    ],
-    [
-      "2026-10-27",
-      "6e5308a",
-      "Turing-machine-implementation"
     ]
   ],
   "cf": {
