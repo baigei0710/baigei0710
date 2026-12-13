@@ -17,7 +17,7 @@ NEXT = "node.js  ->  react  ->  next.js"
 OUT = Path(__file__).resolve().parent
 BG, FG, MUTED = '#040b07', '#c1f9cf', '#80b893'
 GREEN, CYAN, BLUE, GOLD = '#42ff77', '#57ff8a', '#34ec72', '#8effa0'
-W, H = 840, 1511 + 30*len(TRACKS)
+W, H = 840, 1599 + 30*len(TRACKS)
 @lru_cache(None)
 def font(bold):
     for name in (('consolab.ttf','DejaVuSansMono-Bold.ttf','Menlo.ttc') if bold else
@@ -124,7 +124,11 @@ for i,(date,sha,repo) in enumerate(info['logs']):
 draw_calendar(d,line,command,end+790,OUT)
 command(end+1038,'cat',' ~/.contact')
 line(d,end+1074,('github  ',MUTED),('https://github.com/'+USER,GREEN,1))
-cursor=command(end+1120)
+command(end+1120,'./launch.sh',' --interactive')
+site='https://baigei0710.github.io/'
+line(d,end+1156,('  >>  ',MUTED),(site,GREEN,1),('  [ OPEN WEB ]',FG,1))
+d.line((172,(end+1169)*2,172+round(d.textlength(site,font(True))),(end+1169)*2),fill=GREEN,width=2)
+cursor=command(end+1208)
 import sys
 from PIL import GifImagePlugin
 # Encode only the changed regions to avoid retaining hundreds of full frames.
@@ -171,3 +175,51 @@ if DEMO:
     im.seek(im.n_frames-1)
     im.thumbnail((840,H))
     im.save(OUT/'Arch.png')
+
+if not DEMO:
+    from html import escape
+    from PIL import ImageChops
+    gh='https://github.com/'+USER
+    cf_url='https://codeforces.com/profile/'+HANDLE
+    parts=[
+        (264,'profile',site,'Arch Linux | Open interactive terminal'),
+        (end+26,'learn',site,'Learning progress | Open interactive terminal'),
+        (end+207,'processes',site,'Current projects'),
+        (end+279,'projects',gh+'?tab=repositories','All repositories'),
+        (end+306,'remote',gh+'/dsh-remote-frp','dsh-remote-frp'),
+        (end+333,'tablet',gh+'/mtk-mt6771-ufs-notes','MT6771 tablet notes'),
+        (end+370,'words',gh+'/WordBookApp','WordBookApp'),
+        (end+577,'cf',cf_url,'Codeforces '+HANDLE),
+        (end+622,'log',gh+'?tab=repositories','Public commit history')]
+    for i,(_,sha,repo) in enumerate(info['logs'][:5]):
+        parts.append((end+649+i*27,'commit'+str(i),gh+'/'+repo+'/commit/'+sha,repo+' '+sha))
+    parts += [(end+1019,'calendar',gh+'#year-list-container','GitHub contributions'),
+              (end+1097,'contact',gh,'GitHub profile'),
+              (H,'launch',site,'Launch interactive terminal at '+site)]
+    folder=OUT/'slices'
+    folder.mkdir(exist_ok=True)
+    with Image.open(OUT/name) as gif:
+        top=0
+        tracks=[]
+        for bottom,key,url,label in parts:
+            tracks.append(((0,2*top,W*2,2*bottom),[],[]))
+            top=bottom
+        for idx in range(gif.n_frames):
+            gif.seek(idx)
+            frame=gif.convert('RGB')
+            for box,images,delays in tracks:
+                tile=frame.crop(box)
+                if images and not ImageChops.difference(images[-1],tile).getbbox():
+                    delays[-1]+=gif.info['duration']
+                else:
+                    images.append(tile)
+                    delays.append(gif.info['duration'])
+    links=[]
+    for (_,key,url,label),(_,images,times) in zip(parts,tracks):
+        # Fix the palette so unchanged pixels stay identical across cuts.
+        imgs=[convert(tile) for tile in images]
+        imgs[0].save(folder/(key+'.gif'),save_all=True,append_images=imgs[1:],duration=times,optimize=False,disposal=1)
+        links.append(f'<a href="{escape(url)}"><img align="top" width="100%" src="./slices/{key}.gif" alt="{escape(label)}"></a>')
+    readme=OUT/'README.md'
+    tail=readme.read_text(encoding='utf8').split('<details>',1)[1]
+    readme.write_text('<p>'+''.join(links)+'</p>\n\n<details>'+tail,encoding='utf8')
