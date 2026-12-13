@@ -1,4 +1,6 @@
-<a href="https://github.com/baigei0710?tab=repositories"><img src="./terminal.gif" width="100%" alt="Arch Linux — baigei0710, software engineering student. I practice competitive programming in C++, study web development and build ESP32 hardware. Open my public repositories."></a>
+<p><a href="https://baigei0710.github.io/"><strong><code>baigei0710@arch:~$ ./launch.sh --interactive ↗</code></strong></a></p>
+
+<a href="https://baigei0710.github.io/"><img src="./terminal.gif" width="100%" alt="Arch Linux — baigei0710, software engineering student. I practice competitive programming in C++, study web development and build ESP32 hardware. Open the interactive terminal."></a>
 
 <details>
 <summary><code>$ cd ~/projects</code></summary>
